@@ -90,6 +90,25 @@
         .nav-menu a:hover { color: var(--accent); }
         .nav-menu a.active { color: #fff; border-bottom: 2px solid var(--accent); }
 
+        /* --- HAMBURGER MENU --- */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+            z-index: 1100;
+            padding: 5px;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 26px;
+            height: 2px;
+            background: #fff;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 2px;
+        }
+
         /* --- MAIN CONTENT --- */
         .main-container {
             padding: 140px 8% 80px;
@@ -216,7 +235,27 @@
         }
 
         @media (max-width: 600px) {
-            .nav-menu { display: none; }
+            .hamburger { display: flex; }
+
+            .nav-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 80%;
+                height: 100vh;
+                background: var(--glass);
+                backdrop-filter: blur(25px);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transition: 0.4s cubic-bezier(0.77, 0.2, 0.05, 1.0);
+                z-index: 1050;
+                gap: 40px;
+                border-left: 1px solid var(--border);
+            }
+
+            .nav-menu.active { right: 0; }
+
             .contact-card { padding: 30px 20px; }
             .contact-card h1 { font-size: 1.8rem; }
             footer { flex-direction: column; gap: 15px; text-align: center; }
@@ -234,7 +273,14 @@
 
     <nav>
         <a href="index.html" class="logo">OA<span>.DEV</span></a>
-        <div class="nav-menu">
+        
+        <div class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <div class="nav-menu" id="nav-links">
             <a href="index.html">Home</a>
             <a href="projects.html">Projects</a>
             <a href="about.html">About</a>
@@ -273,6 +319,35 @@
     </footer>
 
     <script>
+        // --- HAMBURGER MENU LOGIC ---
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('nav-links');
+        const spans = hamburger.querySelectorAll('span');
+
+        hamburger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            navLinks.classList.toggle('active');
+            
+            if(navLinks.classList.contains('active')) {
+                spans[0].style.transform = 'rotate(45deg) translate(5px, 6px)';
+                spans[1].style.opacity = '0';
+                spans[2].style.transform = 'rotate(-45deg) translate(5px, -6px)';
+            } else {
+                resetHamburger();
+            }
+        });
+
+        window.addEventListener('click', () => {
+            navLinks.classList.remove('active');
+            resetHamburger();
+        });
+
+        function resetHamburger() {
+            spans[0].style.transform = 'none';
+            spans[1].style.opacity = '1';
+            spans[2].style.transform = 'none';
+        }
+
         // Slideshow Logic
         const slides = document.querySelectorAll('.slide');
         let currentSlide = 0;
